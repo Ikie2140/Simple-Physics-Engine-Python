@@ -1,2 +1,9 @@
 # NPC-Battle-Simulator-Game-Python
-An attempt to implement the following:
+A simple battle game simulator.
+
+----
+Must implement the following:
+- Procedural Animation
+- Grid system
+- NPC system, different types
+
