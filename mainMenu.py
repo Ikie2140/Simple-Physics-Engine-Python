@@ -8,7 +8,6 @@ class mainMenu(tk.Tk):
         self.wm_title("NPC BATTLE SIM")
         self.geometry("700x700")
 
-
         # creating a frame and assigning it to container
         container = tk.Frame(self, height=400, width=600)
         # specifying the region where the frame is packed in root

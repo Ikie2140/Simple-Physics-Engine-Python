@@ -7,3 +7,7 @@ Must implement the following:
 - Grid system
 - NPC system, different types
 
+Sauce:
+- [Advanced Tkinter: Working with Classes | DigitalOcean](https://www.digitalocean.com/community/tutorials/tkinter-working-with-classes)
+- [Tkinter Frame](https://www.pythontutorial.net/tkinter/tkinter-frame/)
+- [Tkinter Object-oriented Window](https://www.pythontutorial.net/tkinter/tkinter-object-oriented-window/)
