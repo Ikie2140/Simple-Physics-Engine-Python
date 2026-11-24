@@ -1,6 +1,13 @@
 import tkinter as tk
 from tkinter import ttk
 
+"""
+What I want to do
+- Menu containing:
+    - Buttons that lead to:
+        - 
+"""
+
 class mainMenu(tk.Tk):
     def __init__(self, *args, **kwargs):
         tk.Tk.__init__(self, *args, **kwargs)
