@@ -8,48 +8,113 @@ class mainshit(tk.Tk):
     def __init__(self, *args, **kwargs):
         tk.Tk.__init__(self, *args, **kwargs)
         # Adding a title to the window
-        self.wm_title("PROCEDURAL ANIMATION DEMO")
+        self.wm_title("BASIC PHYSICS ENGINE")
         self.geometry("700x700")
         button = tk.Button(self, text = "Test Procedural Animation", command = lambda: self.game(True))
-        b2 = tk.Button(self, text = "Test Basic Pathfinding", command = lambda: self.game(2))
+        b2 = tk.Button(self, text = "Test Basic Pathfinding", command = lambda: self.game(False))
         button.pack()
         b2.pack()
 
     def game(self, bool) -> None:
+        self.withdraw()
         if (bool == True):
             game = ProcedAnim()
         else:
-            game = testingPhysics()
-        self.withdraw()
+            game = ballStringPhysicsTest()
 
 class Physics():
     gravity = 10
     bounce_factor = 0.90  # Energy loss on bounce
-    yvel = 0, xvel = 0, ycor = 0, xcor = 0
 
-    def setYvel(yvel):
-        Physics.yvel = yvel
+    yvel = 0
+    xvel = 0
+    ycor = 0
+    xcor = 0
 
-    def setXvel(xvel):
-        Physics.xvel = xvel
+    xFcom = 0
+    yFcom = 0
+    Force = 0
+    Ftheta = 0
 
-    def setYcor(ycor):
-        Physics.ycor = ycor
+    def __init__ (self, ycor, xcor, yvel, xvel):
+        self.ycor = ycor
+        self.xcor = xcor
+        self.yvel = yvel
+        self.xvel = xvel
+        self.Force = 0
+        self.Ftheta = 0
 
-    def setXcor(xcor):
-        Physics.xcor = xcor
+    def setYvel(self, yvel):
+        self.yvel = yvel
 
-    def appGravity(yvel):
-        yvel += Physics.gravity
+    def setXvel(self, xvel):
+        self.xvel = xvel
+
+    def setYcor(self, ycor):
+        self.ycor = ycor
+
+    def setXcor(self, xcor):
+        self.xcor = xcor
+
+    def setYFcom(self, yFcom):
+        self.yFcom = yFcom
+
+    def setXFcom(self, xFcom):
+        self.xFcom = xFcom
+
+    def setFtheta(self, Ftheta):
+        self.Ftheta = Ftheta
+
+    
+
+    def appGravity(self):
+        self.yvel += self.gravity
         return yvel
 
-    def upPosVelocityY(ycor, yvel):
-        new_y = ycor + yvel
+    def upPosVelocityY(self):
+        new_y = self.ycor + self.yvel
         return new_y
 
-    def upPosVelocityX(xcor, xvel):
-        new_x = xcor + xvel
+    def upPosVelocityX(self):
+        new_x = self.xcor + self.xvel
         return new_x
+
+    def YCollisionCheck(self, ground_y):
+        if self.ycor <= ground_y:
+            self.yvel = self.yvel * -self.bounce_factor
+
+            if abs(self.yvel) < 0.1:
+                self.yvel = 0
+
+            self.yvel = ground_y
+            return self.yvel
+
+    def XCollisionCheck(self, wall_x):
+            if self.xcor >= wall_x:
+                self.xvel = self.xvel * self.bounce_factor
+    
+                if abs(self.xvel) < 0.1:
+                    self.xvel = 0
+
+            self.xvel = wall_x
+
+            if self.xcor <= -wall_x:
+                self.xvel = -self.xvel * self.bounce_factor
+                    
+                if abs(self.xvel) < 0.1:
+                    self.xvel = 0
+                
+            self.xvel = -wall_x
+            return self.xvel
+
+    #def objectCollitionCheck(self, otherTurtObj):
+
+    # This function attaches two turtle obejcts to a string
+    #def 
+        
+                
+
+
 
 """
 This Physics Class must handle or contain all
@@ -61,6 +126,33 @@ It must handle the following:
 - Spring function for the string and othes
 - Computation of the force
 """
+
+class turtScrHandling(turt.TurtleScreen):
+# set up the 
+    def __init__(self, title, bgcolor, shape):
+            super().__init__(self)
+            self.bgcolor()
+            self.hideturtle()
+            self.tracer(0)
+
+class turtObjHandling(turt.Screen):
+# set up the 
+    def __init__(self, screen, color="red", y=0, x=0, shappe, ):
+            super().__init__(screen)
+            self.penup()
+            self.shape("circle")
+            self.color(color)
+            self.sety(y)
+            self.setx(x)
+            self.shape(shappe)
+
+
+    # This function is meant to take in two turtle objects that'll be connected
+    #def attachTurtObj(self, otherTurt):
+    #    self.
+        
+    
+
 
 class ProcedAnim(turt.Turtle):
     def __init__(self, *args, **kwargs):
@@ -76,11 +168,21 @@ class ProcedAnim(turt.Turtle):
 #screen.update()
 #time.sleep(0.02) 
 
-class testingPhysics(turt.Turtle):
+class ballStringPhysicsTest(turt.Turtle):
     ground_y = -250      # Ground level (y-coordinate)
     ground2_y = -100
     wall_x = 360 # Wall elvel (x-coordinate)
     wall_negx = -360
+
+    x = 0
+    y = 0
+    xv = 10
+    yv = 0
+
+    x2 = 0
+    y2 =0
+    x2v = 10
+    y2v = 0
 
     def __init__(self, *args, **kwargs):
         turt.Turtle.__init__(self, *args, **kwargs)
@@ -89,8 +191,9 @@ class testingPhysics(turt.Turtle):
         self.screen.title("Gravity Simulation with Turtle")
         self.screen.bgcolor("skyblue")
         self.screen.setup(width=800, height=600)
+        self.screen.tracer(0)
 
-        # Setting up the turles
+        # Setting up the turtles
         self.shape("circle")
         self.shapesize(2)
         self.goto(50, 150)
@@ -103,8 +206,32 @@ class testingPhysics(turt.Turtle):
 
         self.startFunction(self, self.otherTurtle)
 
-    def startFunction(turtA, turtB) -> None:
+    def startFunction(self, turtA, turtB) -> None:
         while True:
+            physicsLib = Physics(turtA.y, turtA.x, turtA.yv, turtA.xv)
+            physicsLib2 = Physics(turtB.y2, turtB.x2, turtB.y2v, turtB.x2v)
+
+            y2 = physicsLib.appGravity()
+            y2v = physicsLib2.appGravity()
+
+            turtA.setx(physicsLib.upPosVelocityX())
+            turtA.sety(physicsLib.upPosVelocityY())
+
+            turtB.setx(physicsLib2.upPosVelocityX())
+            turtB.sety(physicsLib2.upPosVelocityY())
+
+            yv = physicsLib.YCollisionCheck(turtA.ground_y)
+            xv = physicsLib.XCollisionCheck(turtA.wall_x)
+            y2v = physicsLib2.YCollisionCheck(turtB.ground_y)
+            x2v = physicsLib2.XCollisionCheck(turtB.wall_x)
+
+            self.screen.listen()
+            self.screen.update()
+            self.time.sleep(0.02)
+
+
+
+
 
         
 
@@ -114,18 +241,6 @@ This class must include the following:
 - Functions for:
     - start function??
 """
-
-        #turtt = turt.Turtle()
-        #turtt.goto(50, 150)
-
-#ball = turtle.Turtle()
-# ball.shape("circle")
-# ball.color("red")
-# ball.penup()
-# ball.goto(50, 150)  # Start height
-# ball.shapesize(5)
-            
-
 
 if __name__ == "__main__":
     testObj = mainshit()

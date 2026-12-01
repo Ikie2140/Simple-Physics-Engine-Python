@@ -17,7 +17,7 @@ ball.goto(50, 150)  # Start height
 ball.shapesize(5)
 
 tuball = turtle.Turtle()
-tuball.shape("circle")
+tuball.shape("rectangle")
 tuball.color("blue")
 tuball.penup()
 tuball.goto(-50,200)
