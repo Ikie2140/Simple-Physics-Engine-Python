@@ -17,7 +17,7 @@ ball.goto(50, 150)  # Start height
 ball.shapesize(5)
 
 tuball = turtle.Turtle()
-tuball.shape("rectangle")
+tuball.shape("square")
 tuball.color("blue")
 tuball.penup()
 tuball.goto(-50,200)
@@ -104,7 +104,7 @@ while True:
 
     dx = ball.xcor() - tuball.xcor()
     dy = ball.ycor() - tuball.ycor()
-    distance = (dx**2 + dy**2) ** 0.5 or 0.1
+    distance = (dx**2 + dy**2) ** 0.5
 
     if ball.distance(tuball) <= 100:
 

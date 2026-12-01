@@ -8,36 +8,40 @@ class Physics():
     gravity: float = 10
     bounce_factor = 0.90  # Energy loss on bounce
 
-    yvel: float = 0
-    xvel = 0
-    ycor = 0
-    xcor = 0
-
-    xFcom = 0
-    yFcom = 0
-    Force = 0
-    Ftheta = 0
-
-    def __init__ (self, ycor, xcor, yvel, xvel):
-        self.ycor = ycor
-        self.xcor = xcor
+    def __init__ (self, y, x, yvel=0, xvel=0):
+        self.ycor = y
+        self.xcor = x
         self.yvel = yvel
         self.xvel = xvel
+        self.weight = 0
         self.Force = 0
         self.Ftheta = 0
 
     def setYvel(self, yvel):
         self.yvel = yvel
 
+    def getYvel(self):
+        return self.yvel
+
     def setXvel(self, xvel):
         self.xvel = xvel
+
+    def getXvel(self):
+        return self.xvel
 
     def setYcor(self, ycor):
         self.ycor = ycor
 
+    def getYcor(self):
+        return self.ycor
+
     def setXcor(self, xcor):
         self.xcor = xcor
 
+    def getXcor(self):
+        return self.xcor
+
+# force related stuff
     def setYFcom(self, yFcom):
         self.yFcom = yFcom
 
@@ -47,8 +51,55 @@ class Physics():
     def setFtheta(self, Ftheta):
         self.Ftheta = Ftheta
 
-    
+    def getXdistanceObj_with_respectTo(self, other):
+        self.dx = self.getXcor() - other.getXcor()
+        return self.dx
 
+    def getYdistanceObj_with_respectTo(self, other):
+        self.dy = self.getYcor() - other.getYcor()
+        return self.dy
+
+# Pythagorean Theorem
+    def getDistance(self, other):
+        distance = (self.getXdistanceObj_with_respectTo(other)**2 + self.getYdistanceObj_with_respectTo(other)**2) ** 0.5
+        return distance
+
+    def xRelativeV(self, other):
+        dvx = self.getXvel() - other.getXvel()
+        return dvx
+
+    def yRelativeY(self, other):
+        dvy = self.getYvel() - other.getYvel()
+        return dvy
+
+    def ObjCollision(self, objB):
+        distance = self.getDistance(objB)
+        if distance <= self.paramForCollision():
+            self.nx = self.getXdistanceObj_with_respectTo(objB) / distance
+            self.ny = self.getYdistanceObj_with_respectTo(objB) / distance
+
+            dvx = self.xRelativeV(objB)
+            dvy = self.yRelativeY(objB)
+
+            dot = dvx * self.nx + dvy * self.ny
+
+            if dot <= 0:
+                # reflect velocity
+                self.xvel -= dot * self.nx
+                self.yvel -= dot * self.ny
+
+                objB.setXvel(objB.getXvel() - dot * self.nx)
+                objB.setYvel(objB.getYvel() - dot * self.ny)
+
+    def overlapCheck(self, other):
+        overlap = 20 - self.getDistance(other)
+        if overlap > 0:
+            self.setx(self.xcor() + self.nx * overlap/2)
+            self.sety(self.ycor() + self.ny * overlap/2)
+
+            other.setx(other.xcor() + other.nx * overlap/2)
+            other.sety(other.ycor() + other.ny * overlap/2)
+    
     def appGravity(self):
         self.yvel = self.yvel + Physics.gravity
         return self.yvel
@@ -94,7 +145,47 @@ class Physics():
     # This function attaches two turtle obejcts to a string
     #def 
 
-    
+
+class turtObjHandling(turt.RawTurtle):
+# set up the 
+    def __init__(self, screen, color, y, x, shappe, size = 5):
+        super().__init__(screen)
+        self.penup()
+        self.color(color)
+        self.x = x
+        self.y = y
+        self.sety(y)
+        self.setx(x)
+        self.shape(shappe)
+        self.penup()
+        self.angle = 0
+        self.size = size
+        self.shapesize(self.size)
+        self.param = 0
+
+    def turnRight(self, angle):
+        self.angle = angle
+        self.right(self.angle)
+
+    def paramForCollision(self):
+        self.param = (self.size * 2) * 10
+        return self.param
+
+    def getXcoord(self):
+        return self.x
+
+    def getYcoord(self):
+        return self.y
+
+    def appPhysics(self, turtObj, ground_y, wall_x):
+        self.appGravity()
+
+        turtObj.setx(self.upPosVelocityX())
+        turtObj.sety(self.upPosVelocityY())
+
+        self.yv = self.YCollisionCheck(self.ground_y)
+        self.xv = self.XCollisionCheck(self.wall_x)
+        
 """
 This Physics Class must handle or contain all
 all of the functions that computes any physics related computations.
@@ -105,6 +196,44 @@ It must handle the following:
 - Spring function for the string and othes
 - Computation of the force
 """
+
+class ballStringTest():
+    wall_x = 360 # Wall elvel (x-coordinate)
+    ground_y = -250      # Ground level (y-coordinate)
+    def __init__(self):
+        self.screen = turt.Screen()
+        self.screen.title("My game")
+        self.screen.bgcolor("skyblue")
+        self.screen.setup(width=800, height=600)
+        self.screen.tracer(0)
+        self.objects = []
+
+    def createTurtObj(self, bool):
+        if bool == True:
+            obj = turtObjHandling(self.screen, "red", 50, 100, "circle", 5)
+        else:
+            obj = turtObjHandling(self.screen, "blue", -50,200, "circle", 5)
+        self.objects.append(obj)
+
+
+    def run(self):
+        self.screen.onkey(lambda: self.createTurtObj(True), "Up")
+        self.screen.onkey(lambda: self.createTurtObj(False), "Down")
+        self.screen.listen()
+        while True:
+            for i in self.objects:
+                #for j in self.objects:
+                    i.physicsObj = Physics(i.getYcoord(), i.getXcoord(), i.getYvel(), i.getXvel())
+                    i.physicsObj.appGravity(i, self.ground_y, self.wall_x)
+
+                
+
+            
+
+
+            self.screen.update()
+            time.sleep(0.02)
+
 
 
 class ballStringPhysicsTest(turt.Turtle):
@@ -164,15 +293,16 @@ class ballStringPhysicsTest(turt.Turtle):
             self.y2v = physicsLib2.YCollisionCheck(self.ground_y)
             self.x2v = physicsLib2.XCollisionCheck(self.wall_x)
 
+            self.ObjCollision(self.turtB)
+            self.overlapCheck(self.turtB)
+
             self.screen.listen()
             self.screen.update()
             time.sleep(0.02)
 
 
 
-
-
-        
+ballStringTest().run()
 
 """
 This class must include the following:
@@ -180,7 +310,8 @@ This class must include the following:
 - Functions for:
     - start function??
 """
-
+"""
 if __name__ == "__main__":
     testObj = ballStringPhysicsTest()
     testObj.mainloop()
+"""
