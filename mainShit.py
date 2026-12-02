@@ -10,10 +10,17 @@ class mainshit(tk.Tk):
         # Adding a title to the window
         self.wm_title("BASIC PHYSICS ENGINE")
         self.geometry("700x700")
-        button = tk.Button(self, text = "Test Procedural Animation", command = lambda: self.game(True))
-        b2 = tk.Button(self, text = "Test Basic Pathfinding", command = lambda: self.game(False))
-        button.pack()
-        b2.pack()
+        self.configure(bg="skyblue")
+        label = tk.Label(self, text="BASIC PHYSICS ENGINE", font=("Times New Roman", 18, "bold"))
+        label.pack(padx=10, pady=(100, 0))
+        frame = ttk.LabelFrame(self, text = "MAIN MENU", padding = 10, width = 350, height=350)
+        frame.pack(fill="both", padx=20, pady=10, ipadx=20, ipady=10,expand=True, side= "top")
+        frame.place(relx=0.5, rely=0.5, anchor="center")
+        frame.pack_propagate(False)
+        button = tk.Button(frame, text = "Test Procedural Animation", command = lambda: self.game(True), width = 20, justify = "center", overrelief="solid")
+        b2 = tk.Button(frame, text = "Test Basic Pathfinding", command = lambda: self.game(False), width = 20, justify = "center", overrelief= "solid")
+        button.pack(side = "top")
+        b2.pack(side = "top", pady=10)
 
     def game(self, bool) -> None:
         self.withdraw()
@@ -127,24 +134,33 @@ It must handle the following:
 - Computation of the force
 """
 
+"""
+# for later, unsore how this coud work
 class turtScrHandling(turt.TurtleScreen):
-# set up the 
+# set up the screen manager
     def __init__(self, title, bgcolor, shape):
             super().__init__(self)
             self.bgcolor()
             self.hideturtle()
             self.tracer(0)
+"""
 
-class turtObjHandling(turt.Screen):
+class turtObjHandling(turt.RawTurtle):
 # set up the 
-    def __init__(self, screen, color="red", y=0, x=0, shappe, ):
-            super().__init__(screen)
-            self.penup()
-            self.shape("circle")
-            self.color(color)
-            self.sety(y)
-            self.setx(x)
-            self.shape(shappe)
+    def __init__(self, screen, color, y, x, shappe):
+        super().__init__(screen)
+        self.penup()
+        self.color(color)
+        self.sety(y)
+        self.setx(x)
+        self.shape(shappe)
+
+    def setShapSize(self, size):
+       self.shapesize(size)
+
+
+
+     
 
 
     # This function is meant to take in two turtle objects that'll be connected

@@ -4,6 +4,17 @@ from tkinter import ttk
 from tkinter import messagebox as mb
 import time
 
+"""
+This Physics Class must handle or contain all
+all of the functions that computes any physics related computations.
+It must handle the following:
+- Object collision
+- Gravity
+- Momentum
+- Spring function for the string and othes
+- Computation of the force
+"""
+
 class Physics():
     gravity: float = 10
     bounce_factor = 0.90  # Energy loss on bounce
@@ -144,7 +155,14 @@ class Physics():
 
     # This function attaches two turtle obejcts to a string
     #def 
+"""
+TRYING SOMETHING NEW HERE, CREATING A TURTLE OBJECT CREATION CLASS
 
+I'm considering that I should implement the physics aspect here
+so that once you create an object here, they already have physics applied
+But how will it handle collisions with other objects of the same class?
+    Perhaps make it into separate function that checks the collision with other entities or objects like it
+"""
 
 class turtObjHandling(turt.RawTurtle):
 # set up the 
@@ -187,16 +205,8 @@ class turtObjHandling(turt.RawTurtle):
         self.xv = self.XCollisionCheck(self.wall_x)
         
 """
-This Physics Class must handle or contain all
-all of the functions that computes any physics related computations.
-It must handle the following:
-- Object collision
-- Gravity
-- Momentum
-- Spring function for the string and othes
-- Computation of the force
+What i'm currently working on
 """
-
 class ballStringTest():
     wall_x = 360 # Wall elvel (x-coordinate)
     ground_y = -250      # Ground level (y-coordinate)
@@ -206,6 +216,8 @@ class ballStringTest():
         self.screen.bgcolor("skyblue")
         self.screen.setup(width=800, height=600)
         self.screen.tracer(0)
+        # this list is for the multiple objects creation
+        # But I wonder if i can store a list in a list for when I decided to give them limbs
         self.objects = []
 
     def createTurtObj(self, bool):
@@ -217,25 +229,28 @@ class ballStringTest():
 
 
     def run(self):
+        # it is said that despite being outside the while loop, it should work as intended
+        # it is said that it should only be registered once, which I assume meant, only declared once
+        # and since the screen is already listening then that means when pressing Up or Down, it automatically invokes these guys
         self.screen.onkey(lambda: self.createTurtObj(True), "Up")
         self.screen.onkey(lambda: self.createTurtObj(False), "Down")
         self.screen.listen()
         while True:
             for i in self.objects:
+                # for when theres other objects for the collision part
                 #for j in self.objects:
                     i.physicsObj = Physics(i.getYcoord(), i.getXcoord(), i.getYvel(), i.getXvel())
                     i.physicsObj.appGravity(i, self.ground_y, self.wall_x)
 
-                
-
-            
-
+                    # will definitely change this part
 
             self.screen.update()
             time.sleep(0.02)
 
 
-
+"""
+Initial design but I'm currently trying somehing else
+"""
 class ballStringPhysicsTest(turt.Turtle):
     ground_y = -250      # Ground level (y-coordinate)
     ground2_y = -100

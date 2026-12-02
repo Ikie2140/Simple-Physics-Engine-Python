@@ -108,6 +108,7 @@ while True:
 
     if ball.distance(tuball) <= 100:
 
+        # 
         nx = dx / distance
         ny = dy / distance
 
