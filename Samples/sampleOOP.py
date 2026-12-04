@@ -104,7 +104,7 @@ class Physics():
 
     
     def appGravity(self):
-        self.yvel = self.yvel + Physics.gravity
+        self.yvel = self.yvel - Physics.gravity
         return self.yvel
 
     def upPosVelocityY(self):
@@ -156,26 +156,25 @@ But how will it handle collisions with other objects of the same class?
     Perhaps make it into separate function that checks the collision with other entities or objects like it
 """
 
-class turtObjHandling(turt.RawTurtle, Physics):
-    pass
+class turtObjHandling(turt.RawTurtle):
 # set up the 
-    def __init__(self, screen, withPhysics, color, y, x, shappe, size = 5):
+    def __init__(self, screen, wPhysics, color, y, x, shappe, size = 5):
         super().__init__(screen)
-        self.penup()
-        self.color(color)
         self.x = x
         self.y = y
-        self.xvel = self.getXvel()
-        self.yvel = self.getYvel()
-        self.sety(y)
-        self.setx(x)
+        self.xvel = 10
+        self.yvel = 0
+        self.physics = Physics(self.y, self.x, self.yvel, self.xvel)
+        self.penup()
+        self.color(color)
+        self.goto(x, y)
         self.shape(shappe)
         self.penup()
         self.angle = 0
         self.size = size
         self.shapesize(self.size)
         self.param = 0
-        self.wPhysics: bool = withPhysics
+        self.wPhysics: bool = wPhysics
 
     def turnRight(self, angle):
         self.angle = angle
@@ -199,33 +198,16 @@ class turtObjHandling(turt.RawTurtle, Physics):
     def getYcoord(self):
         return self.y
 
-    def setPhysics(self):
-        if self.hasPhysics == True:
-            self.xvel = self.getXvel
-            self.yvel = self.getYvel
-            def setXvelo(self, xv):
-                self.xvel = xv
-                self.setXvel(self.xv)
 
-            def setYvelo(self, yv):
-                self.yvel = yv
-                self.setYvel(self.yv)
+    def appPhysics(self, ground_y, wall_x):
+        if self.wPhysics == True:
+            self.physics.appGravity()
 
-            def getXvelo(self):
-                return self.xvel
+            self.setx(self.physics.upPosVelocityX())
+            self.sety(self.physics.upPosVelocityY())
 
-            def getYvelo(self):
-                return self.yvel
-            
-            def appPhysics(self, ground_y, wall_x):
-                if self.hasPhysics == True:
-                    self.appGravity()
-
-                    self.setx(self.upPosVelocityX())
-                    self.sety(self.upPosVelocityY())
-
-                    self.yv = self.YCollisionCheck(self.ground_y)
-                    self.xv = self.XCollisionCheck(self.wall_x)
+            self.yvel = self.physics.YCollisionCheck(ground_y)
+            self.xvel = self.physics.XCollisionCheck(wall_x)
 
     def overlapCheck(self, other):
         overlap = 20 - self.getDistance(other)
@@ -271,8 +253,7 @@ class ballStringTest():
             for i in self.objects:
                 # for when theres other objects for the collision part
                 #for j in self.objects:
-                    physicsObj = Physics(x = i.getYcoord(),y = i.getXcoord(),yvel= i.getYvel(), xvel=i.getXvel())
-                    physicsObj.appGravity(i, self.ground_y, self.wall_x)
+                    i.appPhysics(self.ground_y, self.wall_x)
 
                     # will definitely change this part
 

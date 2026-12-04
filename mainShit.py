@@ -11,14 +11,18 @@ class mainshit(tk.Tk):
         self.wm_title("BASIC PHYSICS ENGINE")
         self.geometry("700x700")
         self.configure(bg="skyblue")
+        
         label = tk.Label(self, text="BASIC PHYSICS ENGINE", font=("Times New Roman", 18, "bold"))
         label.pack(padx=10, pady=(100, 0))
+        
         frame = ttk.LabelFrame(self, text = "MAIN MENU", padding = 10, width = 350, height=350)
         frame.pack(fill="both", padx=20, pady=10, ipadx=20, ipady=10,expand=True, side= "top")
         frame.place(relx=0.5, rely=0.5, anchor="center")
         frame.pack_propagate(False)
+        
         button = tk.Button(frame, text = "Test Procedural Animation", command = lambda: self.game(True), width = 20, justify = "center", overrelief="solid")
         b2 = tk.Button(frame, text = "Test Basic Pathfinding", command = lambda: self.game(False), width = 20, justify = "center", overrelief= "solid")
+        
         button.pack(side = "top")
         b2.pack(side = "top", pady=10)
 
@@ -76,7 +80,7 @@ class Physics():
 
     def appGravity(self):
         self.yvel += self.gravity
-        return yvel
+        return self.yvel
 
     def upPosVelocityY(self):
         new_y = self.ycor + self.yvel
