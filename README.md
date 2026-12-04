@@ -22,3 +22,4 @@ Sauce:
 - [I Created Physics Simulations Without a Game Engine](https://www.youtube.com/watch?v=4qNzPZnRaxI)
 - [Let's make a Physics Engine by Two-Bit Coding](https://youtube.com/playlist?list=PLSlpr6o9vURwq3oxVZSimY8iC-cdd3kIs&si=DsE5QhnFj1K_AZ61)
 - [Game Engine WITHOUT LIBRARIES! // Code Review](https://www.youtube.com/watch?v=v_BmwKl9Inc)
+- [(41) Python multiple inheritance 👨‍👩‍👧‍👦 - YouTube](https://www.youtube.com/watch?v=mRIeUXhIAxg)

@@ -102,14 +102,6 @@ class Physics():
                 objB.setXvel(objB.getXvel() - dot * self.nx)
                 objB.setYvel(objB.getYvel() - dot * self.ny)
 
-    def overlapCheck(self, other):
-        overlap = 20 - self.getDistance(other)
-        if overlap > 0:
-            self.setx(self.xcor() + self.nx * overlap/2)
-            self.sety(self.ycor() + self.ny * overlap/2)
-
-            other.setx(other.xcor() + other.nx * overlap/2)
-            other.sety(other.ycor() + other.ny * overlap/2)
     
     def appGravity(self):
         self.yvel = self.yvel + Physics.gravity
@@ -164,14 +156,17 @@ But how will it handle collisions with other objects of the same class?
     Perhaps make it into separate function that checks the collision with other entities or objects like it
 """
 
-class turtObjHandling(turt.RawTurtle):
+class turtObjHandling(turt.RawTurtle, Physics):
+    pass
 # set up the 
-    def __init__(self, screen, color, y, x, shappe, size = 5):
+    def __init__(self, screen, withPhysics, color, y, x, shappe, size = 5):
         super().__init__(screen)
         self.penup()
         self.color(color)
         self.x = x
         self.y = y
+        self.xvel = self.getXvel()
+        self.yvel = self.getYvel()
         self.sety(y)
         self.setx(x)
         self.shape(shappe)
@@ -180,6 +175,7 @@ class turtObjHandling(turt.RawTurtle):
         self.size = size
         self.shapesize(self.size)
         self.param = 0
+        self.wPhysics: bool = withPhysics
 
     def turnRight(self, angle):
         self.angle = angle
@@ -189,20 +185,56 @@ class turtObjHandling(turt.RawTurtle):
         self.param = (self.size * 2) * 10
         return self.param
 
+    def setXcoord(self, x):
+        self.x = x
+        self.sety(self.x)
+
     def getXcoord(self):
         return self.x
+
+    def setYcoord(self, y):
+        self.y = y
+        self.sety(self.y)
 
     def getYcoord(self):
         return self.y
 
-    def appPhysics(self, turtObj, ground_y, wall_x):
-        self.appGravity()
+    def setPhysics(self):
+        if self.hasPhysics == True:
+            self.xvel = self.getXvel
+            self.yvel = self.getYvel
+            def setXvelo(self, xv):
+                self.xvel = xv
+                self.setXvel(self.xv)
 
-        turtObj.setx(self.upPosVelocityX())
-        turtObj.sety(self.upPosVelocityY())
+            def setYvelo(self, yv):
+                self.yvel = yv
+                self.setYvel(self.yv)
 
-        self.yv = self.YCollisionCheck(self.ground_y)
-        self.xv = self.XCollisionCheck(self.wall_x)
+            def getXvelo(self):
+                return self.xvel
+
+            def getYvelo(self):
+                return self.yvel
+            
+            def appPhysics(self, ground_y, wall_x):
+                if self.hasPhysics == True:
+                    self.appGravity()
+
+                    self.setx(self.upPosVelocityX())
+                    self.sety(self.upPosVelocityY())
+
+                    self.yv = self.YCollisionCheck(self.ground_y)
+                    self.xv = self.XCollisionCheck(self.wall_x)
+
+    def overlapCheck(self, other):
+        overlap = 20 - self.getDistance(other)
+        if overlap > 0:
+            self.setx(self.xcor() + self.nx * overlap/2)
+            self.sety(self.ycor() + self.ny * overlap/2)
+
+            other.setx(other.xcor() + other.nx * overlap/2)
+            other.sety(other.ycor() + other.ny * overlap/2)
         
 """
 What i'm currently working on
@@ -222,9 +254,9 @@ class ballStringTest():
 
     def createTurtObj(self, bool):
         if bool == True:
-            obj = turtObjHandling(self.screen, "red", 50, 100, "circle", 5)
+            obj = turtObjHandling(self.screen, True, "red", 50, 100, "circle", 5)
         else:
-            obj = turtObjHandling(self.screen, "blue", -50,200, "circle", 5)
+            obj = turtObjHandling(self.screen, True, "blue", -50,200, "circle", 5)
         self.objects.append(obj)
 
 
@@ -239,8 +271,8 @@ class ballStringTest():
             for i in self.objects:
                 # for when theres other objects for the collision part
                 #for j in self.objects:
-                    i.physicsObj = Physics(i.getYcoord(), i.getXcoord(), i.getYvel(), i.getXvel())
-                    i.physicsObj.appGravity(i, self.ground_y, self.wall_x)
+                    physicsObj = Physics(x = i.getYcoord(),y = i.getXcoord(),yvel= i.getYvel(), xvel=i.getXvel())
+                    physicsObj.appGravity(i, self.ground_y, self.wall_x)
 
                     # will definitely change this part
 
