@@ -104,7 +104,7 @@ class Physics():
 
     
     def appGravity(self):
-        self.yvel = self.yvel - Physics.gravity
+        self.yvel -= Physics.gravity
         return self.yvel
 
     def upPosVelocityY(self):
@@ -117,31 +117,30 @@ class Physics():
 
     def YCollisionCheck(self, ground_y):
         if self.ycor <= ground_y:
+            self.ycor = ground_y
             self.yvel = self.yvel * - Physics.bounce_factor
 
             if abs(self.yvel) < 0.1:
                 self.yvel = 0
+        #return self.yvel
 
-            self.yvel = ground_y
-            return self.yvel
 
     def XCollisionCheck(self, wall_x):
-            if self.xcor >= wall_x:
-                self.xvel = self.xvel * Physics.bounce_factor
-    
-                if abs(self.xvel) < 0.1:
-                    self.xvel = 0
+        if self.xcor >= wall_x:
+            self.xcor = wall_x
+            self.xvel = self.xvel * Physics.bounce_factor
+            if abs(self.xvel) < 0.1:
+                self.xvel = 0
 
-            self.xvel = wall_x
 
-            if self.xcor <= -wall_x:
-                self.xvel = -self.xvel * self.bounce_factor
+        if self.xcor <= -wall_x:
+            self.xcor = -wall_x
+            self.xvel = -self.xvel * self.bounce_factor
                     
-                if abs(self.xvel) < 0.1:
-                    self.xvel = 0
+            if abs(self.xvel) < 0.1:
+                self.xvel = 0
                 
-            self.xvel = -wall_x
-            return self.xvel
+        #return self.xvel
 
     #def objectCollitionCheck(self, otherTurtObj):
 
@@ -158,13 +157,13 @@ But how will it handle collisions with other objects of the same class?
 
 class turtObjHandling(turt.RawTurtle):
 # set up the 
-    def __init__(self, screen, wPhysics, color, y, x, shappe, size = 5):
+    def __init__(self, screen, wPhysics, color, y, x, yvel, xvel, shappe, size = 5):
         super().__init__(screen)
         self.x = x
         self.y = y
-        self.xvel = 10
-        self.yvel = 0
-        self.physics = Physics(self.y, self.x, self.yvel, self.xvel)
+        self.physics = Physics(self.y, self.x)
+        self.physics.setYvel(yvel)
+        self.physics.setXvel(xvel)
         self.penup()
         self.color(color)
         self.goto(x, y)
@@ -186,7 +185,7 @@ class turtObjHandling(turt.RawTurtle):
 
     def setXcoord(self, x):
         self.x = x
-        self.sety(self.x)
+        self.setx(self.x)
 
     def getXcoord(self):
         return self.x
@@ -203,11 +202,15 @@ class turtObjHandling(turt.RawTurtle):
         if self.wPhysics == True:
             self.physics.appGravity()
 
-            self.setx(self.physics.upPosVelocityX())
-            self.sety(self.physics.upPosVelocityY())
+            self.physics.setYcor(self.physics.upPosVelocityY())
+            self.physics.setXcor(self.physics.upPosVelocityX())
+            self.setx(self.physics.getXcor())
+            self.sety(self.physics.getYcor())
 
-            self.yvel = self.physics.YCollisionCheck(ground_y)
-            self.xvel = self.physics.XCollisionCheck(wall_x)
+            self.physics.YCollisionCheck(ground_y)
+            self.physics.XCollisionCheck(wall_x)
+            #self.yvel = self.physics.YCollisionCheck(ground_y)
+            #self.xvel = self.physics.XCollisionCheck(wall_x)
 
     def overlapCheck(self, other):
         overlap = 20 - self.getDistance(other)
@@ -236,9 +239,9 @@ class ballStringTest():
 
     def createTurtObj(self, bool):
         if bool == True:
-            obj = turtObjHandling(self.screen, True, "red", 50, 100, "circle", 5)
+            obj = turtObjHandling(self.screen, True, "red", 50, 100, 0, -10, "circle", 5)
         else:
-            obj = turtObjHandling(self.screen, True, "blue", -50,200, "circle", 5)
+            obj = turtObjHandling(self.screen, True, "blue", -50,200, 0, 10, "circle", 5)
         self.objects.append(obj)
 
 

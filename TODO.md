@@ -16,8 +16,8 @@ Must implement the following:
 
 ### TODO 12/4
 - Fix the create turtle object class
-    - Integrate physics to the class, make it interact rather than have them separately interact
-        - A function that takes in boolean to check whether the object will have physics or gravity applied, this also exist in the constructor
+    - Integrate physics to the class, make it interact rather than have them separately interact /
+        - A function that takes in boolean to check whether the object will have physics or gravity applied, this also exist in the constructor /
         - A function that handles collision of the same object
 - Fix the basic physics engine for the ball string test
     - Basic string attachment for the turtle objects 
@@ -27,10 +27,10 @@ Must implement the following:
     - Create a class that creates a 2D geometry which can be used to make a limb
 
 ### TODO 12/2
-- Fix the initial tkinter menu first
+- Fix the initial tkinter menu first /
     - Fix the button layout / 
     - create the buttons for the other turtle class /
-- Fix the basic physics engine for the ball string test
+- Fix the basic physics engine for the ball string test X
     - Basic string attachment for the turtle objects X
     - Basic spring force function implementation X
 - Optional
