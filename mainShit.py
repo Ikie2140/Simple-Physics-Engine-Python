@@ -31,42 +31,48 @@ class mainshit(tk.Tk):
         if (bool == True):
             game = ProcedAnim()
         else:
-            game = ballStringPhysicsTest()
+            game = ballPhysicsTest()
+            game.run()
+
 
 class Physics():
-    gravity = 10
+    gravity: float = 10
     bounce_factor = 0.90  # Energy loss on bounce
 
-    yvel = 0
-    xvel = 0
-    ycor = 0
-    xcor = 0
-
-    xFcom = 0
-    yFcom = 0
-    Force = 0
-    Ftheta = 0
-
-    def __init__ (self, ycor, xcor, yvel, xvel):
-        self.ycor = ycor
-        self.xcor = xcor
+    def __init__ (self, y, x, yvel=0, xvel=0):
+        self.ycor = y
+        self.xcor = x
         self.yvel = yvel
         self.xvel = xvel
+        self.weight = 0
         self.Force = 0
         self.Ftheta = 0
 
     def setYvel(self, yvel):
         self.yvel = yvel
 
+    def getYvel(self):
+        return self.yvel
+
     def setXvel(self, xvel):
         self.xvel = xvel
+
+    def getXvel(self):
+        return self.xvel
 
     def setYcor(self, ycor):
         self.ycor = ycor
 
+    def getYcor(self):
+        return self.ycor
+
     def setXcor(self, xcor):
         self.xcor = xcor
 
+    def getXcor(self):
+        return self.xcor
+
+# force related stuff
     def setYFcom(self, yFcom):
         self.yFcom = yFcom
 
@@ -76,10 +82,49 @@ class Physics():
     def setFtheta(self, Ftheta):
         self.Ftheta = Ftheta
 
-    
+    def getXdistanceObj_with_respectTo(self, other):
+        self.dx = self.getXcor() - other.getXcor()
+        return self.dx
 
+    def getYdistanceObj_with_respectTo(self, other):
+        self.dy = self.getYcor() - other.getYcor()
+        return self.dy
+
+# Pythagorean Theorem
+    def getDistance(self, other):
+        distance = (self.getXdistanceObj_with_respectTo(other)**2 + self.getYdistanceObj_with_respectTo(other)**2) ** 0.5
+        return distance
+
+    def xRelativeV(self, other):
+        dvx = self.getXvel() - other.getXvel()
+        return dvx
+
+    def yRelativeY(self, other):
+        dvy = self.getYvel() - other.getYvel()
+        return dvy
+
+    def ObjCollision(self, objB):
+        distance = self.getDistance(objB)
+        if distance <= self.paramForCollision():
+            self.nx = self.getXdistanceObj_with_respectTo(objB) / distance
+            self.ny = self.getYdistanceObj_with_respectTo(objB) / distance
+
+            dvx = self.xRelativeV(objB)
+            dvy = self.yRelativeY(objB)
+
+            dot = dvx * self.nx + dvy * self.ny
+
+            if dot <= 0:
+                # reflect velocity
+                self.xvel -= dot * self.nx
+                self.yvel -= dot * self.ny
+
+                objB.setXvel(objB.getXvel() - dot * self.nx)
+                objB.setYvel(objB.getYvel() - dot * self.ny)
+
+    
     def appGravity(self):
-        self.yvel += self.gravity
+        self.yvel -= Physics.gravity
         return self.yvel
 
     def upPosVelocityY(self):
@@ -92,40 +137,33 @@ class Physics():
 
     def YCollisionCheck(self, ground_y):
         if self.ycor <= ground_y:
-            self.yvel = self.yvel * -self.bounce_factor
+            self.ycor = ground_y
+            self.yvel = self.yvel * - Physics.bounce_factor
 
             if abs(self.yvel) < 0.1:
                 self.yvel = 0
+        #return self.yvel
 
-            self.yvel = ground_y
-            return self.yvel
 
     def XCollisionCheck(self, wall_x):
-            if self.xcor >= wall_x:
-                self.xvel = self.xvel * self.bounce_factor
-    
-                if abs(self.xvel) < 0.1:
-                    self.xvel = 0
+        if self.xcor >= wall_x:
+            self.xcor = wall_x
+            self.xvel = self.xvel * Physics.bounce_factor
+            if abs(self.xvel) < 0.1:
+                self.xvel = 0
 
-            self.xvel = wall_x
 
-            if self.xcor <= -wall_x:
-                self.xvel = -self.xvel * self.bounce_factor
+        if self.xcor <= -wall_x:
+            self.xcor = -wall_x
+            self.xvel = -self.xvel * self.bounce_factor
                     
-                if abs(self.xvel) < 0.1:
-                    self.xvel = 0
-                
-            self.xvel = -wall_x
-            return self.xvel
+            if abs(self.xvel) < 0.1:
+                self.xvel = 0
 
     #def objectCollitionCheck(self, otherTurtObj):
 
     # This function attaches two turtle obejcts to a string
     #def 
-        
-                
-
-
 
 """
 This Physics Class must handle or contain all
@@ -138,33 +176,72 @@ It must handle the following:
 - Computation of the force
 """
 
-"""
-# for later, unsore how this coud work
-class turtScrHandling(turt.TurtleScreen):
-# set up the screen manager
-    def __init__(self, title, bgcolor, shape):
-            super().__init__(self)
-            self.bgcolor()
-            self.hideturtle()
-            self.tracer(0)
-"""
 
 class turtObjHandling(turt.RawTurtle):
 # set up the 
-    def __init__(self, screen, color, y, x, shappe):
+    def __init__(self, screen, wPhysics, color, y, x, yvel, xvel, shappe, size = 5):
         super().__init__(screen)
+        self.x = x
+        self.y = y
+        self.physics = Physics(self.y, self.x)
+        self.physics.setYvel(yvel)
+        self.physics.setXvel(xvel)
         self.penup()
         self.color(color)
-        self.sety(y)
-        self.setx(x)
+        self.goto(x, y)
         self.shape(shappe)
+        self.penup()
+        self.angle = 0
+        self.size = size
+        self.shapesize(self.size)
+        self.param = 0
+        self.wPhysics: bool = wPhysics
 
-    def setShapSize(self, size):
-       self.shapesize(size)
+    def turnRight(self, angle):
+        self.angle = angle
+        self.right(self.angle)
+
+    def paramForCollision(self):
+        self.param = (self.size * 2) * 10
+        return self.param
+
+    def setXcoord(self, x):
+        self.x = x
+        self.setx(self.x)
+
+    def getXcoord(self):
+        return self.x
+
+    def setYcoord(self, y):
+        self.y = y
+        self.sety(self.y)
+
+    def getYcoord(self):
+        return self.y
 
 
+    def appPhysics(self, ground_y, wall_x):
+        if self.wPhysics == True:
+            self.physics.appGravity()
 
-     
+            self.physics.setYcor(self.physics.upPosVelocityY())
+            self.physics.setXcor(self.physics.upPosVelocityX())
+            self.setx(self.physics.getXcor())
+            self.sety(self.physics.getYcor())
+
+            self.physics.YCollisionCheck(ground_y)
+            self.physics.XCollisionCheck(wall_x)
+            #self.yvel = self.physics.YCollisionCheck(ground_y)
+            #self.xvel = self.physics.XCollisionCheck(wall_x)
+
+    def overlapCheck(self, other):
+        overlap = 20 - self.getDistance(other)
+        if overlap > 0:
+            self.setx(self.xcor() + self.nx * overlap/2)
+            self.sety(self.ycor() + self.ny * overlap/2)
+
+            other.setx(other.xcor() + other.nx * overlap/2)
+            other.sety(other.ycor() + other.ny * overlap/2)
 
 
     # This function is meant to take in two turtle objects that'll be connected
@@ -188,70 +265,44 @@ class ProcedAnim(turt.Turtle):
 #screen.update()
 #time.sleep(0.02) 
 
-class ballStringPhysicsTest(turt.Turtle):
-    ground_y = -250      # Ground level (y-coordinate)
-    ground2_y = -100
+class ballPhysicsTest():
     wall_x = 360 # Wall elvel (x-coordinate)
-    wall_negx = -360
-
-    x = 0
-    y = 0
-    xv = 10
-    yv = 0
-
-    x2 = 0
-    y2 =0
-    x2v = 10
-    y2v = 0
-
-    def __init__(self, *args, **kwargs):
-        turt.Turtle.__init__(self, *args, **kwargs)
-        # Screen set up
+    ground_y = -250      # Ground level (y-coordinate)
+    def __init__(self):
         self.screen = turt.Screen()
-        self.screen.title("Gravity Simulation with Turtle")
+        self.screen.title("My game")
         self.screen.bgcolor("skyblue")
         self.screen.setup(width=800, height=600)
         self.screen.tracer(0)
+        # this list is for the multiple objects creation
+        # But I wonder if i can store a list in a list for when I decided to give them limbs
+        self.objects = []
 
-        # Setting up the turtles
-        self.shape("circle")
-        self.shapesize(2)
-        self.goto(50, 150)
+    def createTurtObj(self, bool):
+        if bool == True:
+            obj = turtObjHandling(self.screen, True, "red", 50, 100, 0, -10, "circle", 5)
+        else:
+            obj = turtObjHandling(self.screen, True, "blue", -50,200, 0, 10, "circle", 5)
+        self.objects.append(obj)
 
-        # Other turtle
-        self.otherTurtle = turt.Turtle()
-        self.otherTurtle.shape("circle")
-        self.otherTurtle.shapesize(2)
-        self.otherTurtle.goto(-50,200)
 
-        self.startFunction(self, self.otherTurtle)
-
-    def startFunction(self, turtA, turtB) -> None:
+    def run(self):
+        # it is said that despite being outside the while loop, it should work as intended
+        # it is said that it should only be registered once, which I assume meant, only declared once
+        # and since the screen is already listening then that means when pressing Up or Down, it automatically invokes these guys
+        self.screen.onkey(lambda: self.createTurtObj(True), "Up")
+        self.screen.onkey(lambda: self.createTurtObj(False), "Down")
+        self.screen.listen()
         while True:
-            physicsLib = Physics(turtA.y, turtA.x, turtA.yv, turtA.xv)
-            physicsLib2 = Physics(turtB.y2, turtB.x2, turtB.y2v, turtB.x2v)
+            for i in self.objects:
+                # for when theres other objects for the collision part
+                #for j in self.objects:
+                    i.appPhysics(self.ground_y, self.wall_x)
 
-            y2 = physicsLib.appGravity()
-            y2v = physicsLib2.appGravity()
+                    # will definitely change this part
 
-            turtA.setx(physicsLib.upPosVelocityX())
-            turtA.sety(physicsLib.upPosVelocityY())
-
-            turtB.setx(physicsLib2.upPosVelocityX())
-            turtB.sety(physicsLib2.upPosVelocityY())
-
-            yv = physicsLib.YCollisionCheck(turtA.ground_y)
-            xv = physicsLib.XCollisionCheck(turtA.wall_x)
-            y2v = physicsLib2.YCollisionCheck(turtB.ground_y)
-            x2v = physicsLib2.XCollisionCheck(turtB.wall_x)
-
-            self.screen.listen()
             self.screen.update()
-            self.time.sleep(0.02)
-
-
-
-
+            time.sleep(0.02)
 
         
 
